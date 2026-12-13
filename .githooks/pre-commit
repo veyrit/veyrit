@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export GIT_PAGER=cat PIP_NO_INDEX=1 PYTHONDONTWRITEBYTECODE=1
+
+git diff --cached --name-only --no-renames -z | while IFS= read -r -d '' path; do
+    case "${path,,}" in
+        *.whl|*.key|*key*.json|*.pem|*.p12|*.sqlite*|*.db*|*upwork*|*launch-kit*)
+            printf 'Prohibited staged path %q\n' "$path" >&2
+            exit 1
+            ;;
+    esac
+done
+
+exec gitleaks git --pre-commit --staged --redact --exit-code 1 .
