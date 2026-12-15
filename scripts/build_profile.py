@@ -8,6 +8,23 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "data/profile_registry.json"
 CLAIMS = "docs/CLAIMS.md"
 
+DELIVERY = """Polling and delivery require loopback HTTP at the literal IPv4
+address `127.0.0.1` only, with an explicit port (1–65535) and a permitted absolute path.
+Cross-feed ordering requires a shared ordering namespace and comparable monotonic sequences.
+For single-effect delivery, the receiver must check and persist `Idempotency-Key` atomically with the effect."""
+
+REPORTING = r"""Calculations use integer cents bounded to ±900,719,925,474,099 cents.
+XLSX worksheet XML stores decimal text in numeric cells. Spreadsheet viewers may use binary
+floating-point arithmetic and approximate decimal fractions. A two-place display does not
+establish exact decimal representation. The PDF shows non-ASCII characters as visible
+`\uXXXX` escapes through U+FFFF and `\UXXXXXXXX` escapes above U+FFFF."""
+
+QUANTILES = """Each numeric column profile includes 10 lower order-statistic quantiles
+(p10 through p90 by tens, plus p95). For `n` sorted, valid, non-null numeric values, percentile `q`
+uses zero-based index `(q * (n - 1)) // 100`. Empty inputs have null quantiles.
+Only p10 through p90 define the fixed drift-bucket cutpoints. Equal cutpoints collapse.
+Values equal to a cutpoint stay in the lower bucket."""
+
 BOUNDARIES = {
     "reconciliation-engine": (
         "The engine matches two in-memory CSV ledgers by key and tolerance in USD integer cents. "
@@ -39,23 +56,17 @@ BOUNDARIES = {
         "raw rejected rows in quarantine. Scramble mode retains only HMACs of rejected content."
     ),
     "webhook-sync-bridge": (
-        "Polling and delivery use loopback HTTP only. Push and poll sources must share an ordering "
-        "namespace and comparable monotonic sequences. After a worker crashes following a POST, "
-        "single-effect delivery requires the receiver to persist the `Idempotency-Key` atomically "
-        "with the effect. A dead-lettered predecessor blocks later events for that entity until "
-        "recovery or replay. Detecting database rewrites requires external retention of both "
-        "hash-chain heads and the delivery policy."
+        DELIVERY.replace("\n", " ") +
+        " A worker crash after a POST can trigger a duplicate attempt. An unfinished or dead-lettered "
+        "predecessor blocks later events for that entity until recovery or replay settles it. "
+        "Detecting privileged SQLite database rewrites requires external retention of both hash-chain heads. "
+        "Retain the delivery policy to check historical lease and retry schedules."
     ),
-    "executive-reporting-engine": (
-        "Financial calculations use integer cents bounded to ±900,719,925,474,099 cents. "
-        "Standard IEEE 754 binary64 numeric cells in `.xlsx` approximate most decimal fractions "
-        "and display two decimal places. The PDF uses visible escapes for non-ASCII text."
-    ),
+    "executive-reporting-engine": REPORTING.replace("\n", " "),
     "data-qa-harness": (
-        "Each profile includes 10 lower order-statistic quantiles (p10 through p90 by tens, "
-        "plus p95). The zero-based index is `(q * (n - 1)) // 100`. Drift flags differences "
-        "from a configured baseline. Bundle verification checks integrity. A consistent FAIL "
-        "bundle can pass verification while the dataset still fails its quality gate."
+        QUANTILES.replace("\n", " ") +
+        " Drift flags differences from a configured baseline. Bundle verification checks integrity. "
+        "A consistent FAIL bundle can pass verification while the dataset still fails its quality gate."
     ),
 }
 
@@ -93,6 +104,11 @@ def totals(records):
     passed = sum(r["tests_passed"] for r in records)
     killed = sum(r["mutations_killed"] for r in records)
     return f"{passed:,} tests passed and {killed:,} mutations killed"
+
+
+def bullet(label, record, text):
+    title = f"- **{label}.** `{record['slug']}` `{record['version']}`"
+    return title + "\n  " + text.replace("\n", "\n  ")
 
 
 def readme(hub, systems):
@@ -139,6 +155,7 @@ The invoice pipeline also passed {systems[1]['extra_cli_checks']} CLI checks.
 | --- | --- | --- | --- | --- | ---: |
 {rows}
 
+The case-study hub passed {hub['tests_passed']} tests and killed {hub['mutations_killed']} mutations.
 Including the case-study hub, the nine releases recorded {totals([*systems, hub])}.
 
 ## Scope and operating limits
@@ -151,12 +168,9 @@ Including the case-study hub, the nine releases recorded {totals([*systems, hub]
 - **Matching.** Row and column reordering preserves matching outcomes. XLSX ZIP container bytes can vary across runs.
 - **Dashboard.** The published interactive snapshot uses a fixed {vintage} synthetic data vintage.
 - **AI access.** `zero-trust-mcp` exposes only `list_orders` and `region_totals` over stdio.
-- **Delivery.** `webhook-sync-bridge` `{bridge}` uses loopback HTTP. Sources must share an ordering namespace
-  with comparable monotonic sequences. Single-effect delivery requires the downstream target to enforce
-  `Idempotency-Key` atomically with the effect.
-- **Reporting.** `executive-reporting-engine` computes totals in integer cents without floating-point arithmetic.
-  It writes standard IEEE 754 binary64 numeric cells in `.xlsx`.
-- **Data QA.** `data-qa-harness` profiles 10 lower order-statistic quantiles indexed by `(q * (n - 1)) // 100`.
+{bullet("Delivery", systems[5], DELIVERY)}
+{bullet("Reporting", systems[6], REPORTING)}
+{bullet("Data QA", systems[7], QUANTILES)}
 - **Evidence.** See [docs/CLAIMS.md](docs/CLAIMS.md) for full 40-character commits, SHA-256 digests
   and the synthetic fixtures and measurement conditions on Huawei and Lenovo.
 
@@ -218,6 +232,7 @@ without running the upstream packages, timing the workloads or checking the live
 The eight CPython 3.13 packages recorded {totals(systems)}.
 With the static hub the totals are {totals([*systems, hub])}.
 The {systems[1]['extra_cli_checks']} additional invoice CLI checks are separate.
+These totals exclude the profile checks. Multiple checks can exercise the same business rule.
 
 ## {hub['repo']}
 

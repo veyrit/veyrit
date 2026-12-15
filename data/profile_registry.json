@@ -3,17 +3,17 @@
     "repo": "veyrit/veyrit.github.io",
     "repo_url": "https://github.com/veyrit/veyrit.github.io",
     "live_url": "https://veyrit.github.io/",
-    "version": "v1.0.1",
-    "release_url": "https://github.com/veyrit/veyrit.github.io/releases/tag/v1.0.1",
-    "release_commit": "3dc3229fa33181958bb4be6e1bb5d57fd666d1da",
-    "release_tree": "e21afb07a740872e5cd71b7dd127e5351ec780b6",
-    "site_sha256": "ba54e7cf0e0d3547573c12aa693b97cfc2fc34be3b960be55e54bf14b5743ff5",
-    "github_release_id": 479520492,
-    "prior_release_tag": "v1.0.0",
-    "prior_release_commit": "0fbb15e0d17f1b785fa13850dc3ef5da991b6320",
-    "portfolio_registry_sha256": "d2af39dc7f53dba7f1f7010521d783377bc4e5226d73f0460e981b67d6f131b9",
-    "tests_passed": 210,
-    "mutations_killed": 75,
+    "version": "v1.0.2",
+    "release_url": "https://github.com/veyrit/veyrit.github.io/releases/tag/v1.0.2",
+    "release_commit": "56c5a4725d821b335de50d476bb9543e913018a5",
+    "release_tree": "14826f128649cc6c4c8c82c19b70dec008984295",
+    "site_sha256": "7865a1b68d046704e35d8a95938c497d6b22cd58ba60a0d42cc3081ac9130520",
+    "github_release_id": 483572697,
+    "prior_release_tag": "v1.0.1",
+    "prior_release_commit": "3dc3229fa33181958bb4be6e1bb5d57fd666d1da",
+    "portfolio_registry_sha256": "55c066ad8756ca50e7d8a1de9ed227d9c7a7cb9eab4d740b99169c5d56ba7156",
+    "tests_passed": 213,
+    "mutations_killed": 78,
     "static_files": 75,
     "sample_artifacts": 26,
     "evidence_pngs": 12,
@@ -42,7 +42,7 @@
       "case_study_url": "https://veyrit.github.io/case-studies/reconciliation-engine/",
       "release_url": "https://github.com/veyrit/reconciliation-engine/releases/tag/v1.0.0",
       "ci_url": "https://github.com/veyrit/reconciliation-engine/actions/workflows/tests.yml",
-      "benchmark_summary": "The write-only XLSX export used 100,000 synthetic rows per side at commit ac632062ef5378dd0dae3bf6e663c08dcdc10822. The Huawei 3-trial median was 57.883 s (3,455.3 input rows/s, 378.3 MiB peak CLI RSS), compared with a baseline of 65.203 s and 1,197.4 MiB. A single observation on Lenovo Debian 13 took 44.086 s (4,536.6 input rows/s, 376.2 MiB peak CLI RSS)."
+      "benchmark_summary": "The full schema v4 CLI ran from startup through export on 100,000 synthetic rows per side. Huawei Step 67 re-read and hashed both inputs before each trial without flushing OS caches. The three-trial median with the write-only writer was 57.883 s (3,455.3 input rows/s, 378.3 MiB peak CLI RSS), compared with a baseline of 65.203 s and 1,197.4 MiB. A single Lenovo Debian 13 run at commit ac632062ef5378dd0dae3bf6e663c08dcdc10822 took 44.086 s (4,536.6 input rows/s, 376.2 MiB peak CLI RSS)."
     },
     {
       "order": 2,
@@ -114,7 +114,7 @@
       "case_study_url": "https://veyrit.github.io/case-studies/zero-trust-mcp/",
       "release_url": "https://github.com/veyrit/zero-trust-mcp/releases/tag/v1.0.0",
       "ci_url": "https://github.com/veyrit/zero-trust-mcp/actions/workflows/tests.yml",
-      "benchmark_summary": "At commit b665e66a6ab45865fe00ea2b65d6536d759bdb3b, the 1,000-row region_totals summary over stdio MCP had a Huawei 3-trial p50 of 44.237 ms. Lenovo Debian 13 reported 18.141 ms."
+      "benchmark_summary": "At commit 84fce25ca552a6819f903c706b06a3d26376b3c0, the 1,000-row region_totals summary over stdio MCP had a Huawei 3-trial p50 of 44.237 ms. Lenovo Debian 13 reported 18.141 ms at commit b665e66a6ab45865fe00ea2b65d6536d759bdb3b."
     },
     {
       "order": 5,
@@ -189,23 +189,23 @@
       "order": 8,
       "tier": 2,
       "slug": "data-qa-harness",
-      "version": "v1.0.0",
-      "release_commit": "409eecf0a6030910da85d9a31f38f3318fa46bbc",
-      "release_tree": "5fe82c703b3308294433adef918f444e21c3d8b5",
+      "version": "v1.0.1",
+      "release_commit": "4a26ec50b72dacf31a799c2ee529694751ac28e0",
+      "release_tree": "3ceb800f8da3b7544d7bedbbe0d200cb6bec87c7",
       "package_name": "data-qa-harness",
       "license": "MIT",
       "python_requires": ">=3.13,<3.14",
       "runtime_dependencies": [],
-      "wheel_filename": "data_qa_harness-1.0.0-py3-none-any.whl",
-      "wheel_sha256": "7822503edb47e7acda0f8e5ae9cdff8a05ffe96c1e9a69447a07635d606f3619",
+      "wheel_filename": "data_qa_harness-1.0.1-py3-none-any.whl",
+      "wheel_sha256": "5857efd8e50029b0fd60f37374a02659be71e745c04e2ff0b8ccd0603cc4e149",
       "architecture_svg_sha256": "628f580c484993f4f7f45e6d135c6af91e523eba2d47718bf98b4fc428c2f257",
       "tests_passed": 922,
       "mutations_killed": 298,
       "repo_url": "https://github.com/veyrit/data-qa-harness",
       "case_study_url": "https://veyrit.github.io/case-studies/data-qa-harness/",
-      "release_url": "https://github.com/veyrit/data-qa-harness/releases/tag/v1.0.0",
+      "release_url": "https://github.com/veyrit/data-qa-harness/releases/tag/v1.0.1",
       "ci_url": "https://github.com/veyrit/data-qa-harness/actions/workflows/tests.yml",
-      "benchmark_summary": "The 50,000-row, 4-table stress oracle has SHA-256 432fca81cfc8463f670060b8a260cff08cc2619a7fcbd1dd036a71dbb8776e90. The 3-trial, 50,000-row Huawei benchmark at commit 409eecf0a6030910da85d9a31f38f3318fa46bbc measured 2,122 ms for check_tables (23,559 rows/s, 68,912 KiB), 3,419 ms for snapshot_baseline (14,623 rows/s, 69,172 KiB) and 3,782 ms for check_regression (13,220 rows/s, 79,244 KiB). Verifying the 3-file regression bundle generated from 50,000 input rows took 1,027 ms (57,840 KiB peak RSS)."
+      "benchmark_summary": "The 50,000-row, 4-table stress oracle has SHA-256 432fca81cfc8463f670060b8a260cff08cc2619a7fcbd1dd036a71dbb8776e90. The historical Huawei benchmark used 50,000 rows in 3 trials at v1.0.0 commit 409eecf0a6030910da85d9a31f38f3318fa46bbc. It measured 2,122 ms for check_tables (23,559 rows/s, 68,912 KiB), 3,419 ms for snapshot_baseline (14,623 rows/s, 69,172 KiB) and 3,782 ms for check_regression (13,220 rows/s, 79,244 KiB). Verifying the 3-file regression bundle generated from 50,000 input rows took 1,027 ms (57,840 KiB peak RSS)."
     }
   ]
 }

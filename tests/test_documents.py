@@ -71,15 +71,22 @@ class ProfileTests(CopyCase):
 
     def test_totals_exclude_cli(self):
         self.assertEqual(build.totals(self.systems), "2,834 tests passed and 1,206 mutations killed")
-        self.assertEqual(build.totals([*self.systems, self.hub]), "3,044 tests passed and 1,281 mutations killed")
+        self.assertEqual(build.totals([*self.systems, self.hub]), "3,047 tests passed and 1,284 mutations killed")
 
     def test_boundaries_in_profile(self):
         text = build.render(self.data)["README.md"].decode()
         for term in ("XLSX ZIP container bytes can vary", "2026-12-03", "list_orders", "region_totals",
                      "loopback HTTP", "comparable monotonic sequences", "Idempotency-Key",
-                     "IEEE 754 binary64", "(q * (n - 1)) // 100", "100% synthetic", "$0 in API spend"):
+                     "decimal text in numeric cells", "(q * (n - 1)) // 100", "100% synthetic", "$0 in API spend"):
             with self.subTest(term=term):
                 self.assertIn(term, text)
+
+    def test_rendered_evidence(self):
+        docs = build.render(self.data)
+        try:
+            gate.check_evidence(self.data, docs["README.md"].decode(), docs[gate.CLAIMS].decode())
+        except gate.Violation as problem:
+            self.fail(f"renderer lost release evidence: {problem}")
 
     def test_benchmark_provenance(self):
         text = build.render(self.data)[gate.CLAIMS].decode().replace("`", "")
@@ -126,7 +133,25 @@ class EvidenceTests(CopyCase):
 
     def test_aggregate_totals(self):
         self.reject_evidence("2,834 tests", "2,835 tests", "published release totals")
-        self.reject_evidence("1,281 mutations", "1,280 mutations", "published release totals", claims=True)
+        self.reject_evidence("1,284 mutations", "1,283 mutations", "published release totals", claims=True)
+
+    def test_displaced_totals(self):
+        packages, combined = build.totals(self.systems), build.totals([*self.systems, self.hub])
+        claims = self.claims.read_text().replace(packages, "TEMP").replace(combined, packages).replace("TEMP", combined)
+        with self.assertRaisesRegex(gate.Violation, "total attribution"):
+            gate.check_evidence(self.data, self.readme.read_text(), claims)
+
+    def test_separate_check_types(self):
+        self.reject_evidence("also passed 151 CLI checks", "passed", "invoice CLI qualification")
+        self.reject_evidence("151 additional invoice CLI checks", "invoice checks",
+                             "invoice CLI qualification", claims=True)
+        self.reject_evidence("hub passed 213 tests", "hub passed 210 tests", "verification scope")
+        self.reject_evidence("exclude the profile checks", "include the profile checks",
+                             "verification scope", claims=True)
+
+    def test_table_header_and_continuity(self):
+        self.reject_evidence("| ---: |", "| total |", "table header")
+        self.reject_evidence("163 / 4 |\n", "163 / 4 |\n\n", "table header")
 
     def test_runtime_qualification(self):
         self.reject_evidence(" · SQLite >=3.37", "", "table runtime")
@@ -166,7 +191,57 @@ class EvidenceTests(CopyCase):
         self.reject_evidence(self.hub["release_url"], self.hub["repo_url"], "claims version", claims=True)
 
     def test_claims_counts(self):
-        self.reject_evidence("210 tests", "220 tests", "claims counts", claims=True)
+        self.reject_evidence("213 tests", "220 tests", "claims counts", claims=True)
+
+    def test_claims_release_metadata(self):
+        self.reject_evidence("483572697", "479520492", "claims release ID", claims=True)
+        self.reject_evidence("Prior release `v1.0.1`", "Prior release `v1.0.0`", "prior release", claims=True)
+        self.reject_evidence("data_qa_harness-1.0.1", "data_qa_harness-1.0.0", "wheel name", claims=True)
+
+    def test_current_scope_versions(self):
+        for record in self.systems[5:]:
+            with self.subTest(slug=record["slug"]):
+                self.reject_evidence(f"`{record['slug']}` `{record['version']}`", record["slug"], "scope version")
+
+    def test_delivery_requirements(self):
+        for term in ("`127.0.0.1` only", "explicit port", "permitted absolute path", "Cross-feed ordering",
+                     "shared ordering namespace", "comparable monotonic sequences", "atomically with the effect"):
+            for claims in (False, True):
+                with self.subTest(term=term, claims=claims):
+                    self.reject_evidence(term, "", "operating limit", claims=claims)
+        self.reject_evidence("unfinished or dead-lettered", "dead-lettered", "delivery blocking", claims=True)
+        self.reject_evidence("heads. Retain the delivery policy", "heads and the delivery policy",
+                             "retention requirements", claims=True)
+
+    def test_xlsx_storage_and_pdf_escapes(self):
+        for old, new in (
+            ("±900,719,925,474,099", "±900,719,925,474,100"),
+            ("decimal text in numeric cells", "IEEE 754 binary64 numeric cells"),
+            ("approximate decimal fractions", "preserve exact fractions"),
+            ("establish exact decimal representation", "change the display"),
+            (r"\uXXXX", r"\UXXXXXXXX"), (r"\UXXXXXXXX", ""), ("above U+FFFF", "through U+FFFF"),
+        ):
+            for claims in (False, True):
+                with self.subTest(term=old, claims=claims):
+                    self.reject_evidence(old, new, "operating limit", claims=claims)
+
+    def test_numeric_profile_and_drift(self):
+        for old, new in (
+            ("Each numeric column profile includes", "Each profile includes"),
+            ("10 lower order-statistic quantiles", "ten deciles"),
+            ("p90 by tens, plus p95", "p100 by tens"),
+            ("valid, non-null", "all"), ("(q * (n - 1)) // 100", "(q * n) // 100"),
+            ("null quantiles", "zero quantiles"), ("Only p10 through p90", "Only p10 through p95"),
+            ("Equal cutpoints collapse.", ""), ("lower bucket", "upper bucket"),
+        ):
+            for claims in (False, True):
+                with self.subTest(term=old, claims=claims):
+                    self.reject_evidence(old, new, "operating limit", claims=claims)
+
+    def test_integrity_is_separate_from_data_quality(self):
+        self.reject_evidence("still fails its quality gate", "passes its quality gate", "bundle integrity", claims=True)
+        self.reject_evidence("57,840 KiB peak RSS).", "57,840 KiB peak RSS). verify_regression_bundle: 100 CSV rows/s.",
+                             "benchmark context", claims=True)
 
     def test_changed_timing(self):
         self.reject_evidence("57.883 s", "5.788 s", "benchmark context", claims=True)
@@ -174,9 +249,9 @@ class EvidenceTests(CopyCase):
 
 class MarkdownTests(CopyCase):
     def test_line_limit_inclusive(self):
-        self.assertEqual(gate.markup("README.md", "# Title\n" * 120), {"title"})
+        self.assertEqual(gate.markup("README.md", "# Title\n" * 115), {"title"})
         with self.assertRaisesRegex(gate.Violation, "line cap"):
-            gate.markup("README.md", "# Title\n" * 121)
+            gate.markup("README.md", "# Title\n" * 116)
 
     def test_final_newline(self):
         self.readme.write_bytes(self.readme.read_bytes().rstrip())

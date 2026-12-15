@@ -84,13 +84,15 @@ class PublicLanguageTests(CopyCase):
 
     def test_contact_phrases(self):
         for token in ("mailto:", "tel:", "calendly", "t.me/", "wa.me/", "whatsapp", "telegram", "discord.gg",
-                      "slack.com", "linkedin.com", "contact me", "book a call", "hire me"):
+                      "slack.com", "linkedin.com", "contact me", "book a call", "hire me",
+                      "dm me", "message me", "schedule a call"):
             with self.subTest(token=token), self.assertRaisesRegex(gate.Violation, "private marker"):
                 gate.check_text("STATE.md", token.upper())
 
     def test_commercial_phrases(self):
         for token in ("upwork", "/hr", "hourly rate", "fixed-price", "project catalog", "proposal template",
-                      "discovery call", "launch-kit", "launch kit", "fixed price", "per hour"):
+                      "discovery call", "launch-kit", "launch kit", "fixed price", "per hour",
+                      "pricing plan", "proposal draft"):
             with self.subTest(token=token), self.assertRaisesRegex(gate.Violation, "private marker"):
                 gate.check_text("AGENTS.md", token.title())
 
@@ -121,6 +123,16 @@ class PublicLanguageTests(CopyCase):
             for phrase in phrases:
                 with self.subTest(name=name, phrase=phrase), self.assertRaisesRegex(gate.Violation, "retired"):
                     gate.check_text(name, "Never " + phrase.upper())
+
+    def test_contradictions_appended_to_valid_documents(self):
+        for path in (self.readme, self.claims):
+            original = path.read_text()
+            for phrase in ("localhost", "::1", "127.0.0.2", "sources must share", "cold OS cache",
+                           "binary64 numeric cells", "ten deciles", "10 deciles", "nearest-rank"):
+                with self.subTest(path=path, phrase=phrase):
+                    path.write_text(original + phrase + "\n")
+                    self.reject("retired|other loopback")
+            path.write_text(original)
 
     def test_obfuscated_markers(self):
         for text in ("book\na\tcall", "maIlto%3A", "hire&#32;me", "up\u200bwork", "ＴＥＬ："):

@@ -1,3 +1,31 @@
+# Stage 10a · Profile v1.0.1 candidate
+
+## Completed
+
+Prepared the candidate on `main` from `v1.0.0` at `ed18ab6b91ac45fcd3bb0bf4b4e0be24ca558125`.
+The profile now tracks the static hub at `v1.0.2` and Data QA Harness at `v1.0.1`.
+The claims register separates the Huawei and Lenovo measurements, keeps the historical
+QA benchmark at `v1.0.0` and clarifies delivery, spreadsheet, PDF and drift limits.
+
+## Verified
+
+The eight packages recorded 2,834 tests and 1,206 mutation checks, including the four
+scripted reconciliation checks. The invoice pipeline passed 151 additional CLI checks.
+The static hub recorded 213 tests and 78 mutations. Together the nine releases recorded
+3,047 tests and 1,284 mutations. Profile checks are separate.
+
+The generated README has 87 lines. The offline gate verified 59 Markdown destinations.
+All 130 profile tests passed before and after mutation testing. The suite killed
+59 of 59 mutations with the designated assertion failures and no errors.
+
+Profile SHA-256 `aba9bfcee064b499b0e0820b21efbba43388a4e1d547c2d98801b227d2b0f482`
+
+## Exact Next Atomic Step
+
+Review the staged candidate independently with `agy` in read-only mode. Leave the
+index and working tree intact pending a decision. The original v1.0.0 preparation
+record follows for historical reference.
+
 # Stage 10 · Slice 1
 
 ## Completed
